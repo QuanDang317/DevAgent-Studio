@@ -2,40 +2,37 @@
 
 # 🚀 DevAgent Studio (Team AI Studio)
 
-**Local-First Multi-Agent AI Engineering Workspace**
-*Phối hợp 5 AI Agent cho Lập trình, Hybrid RAG (PDF/Word/Excel), Phân tích dữ liệu DuckDB, Multimodal Vision & Bảo mật thực thi 3 cấp.*
+**Local-First & Offline-Ready Multi-Agent AI Engineering Workspace**  
+*Phối hợp 5 AI Agent cho Lập trình, 100% AI Offline (Ollama), Hybrid RAG (PDF/Word/Excel), Multi-Source ETL & SQL KPI Warehouse, OpenClaw CLI Integration, DuckDB Analytics, Air-Gapped LAN Deployment & Bảo mật thực thi 3 cấp.*
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Ollama](https://img.shields.io/badge/Ollama-100%25%20Offline%20LLM-111827?style=flat-square)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL%20%2B%20FTS5-003B57?style=flat-square&logo=sqlite&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-In--Memory%20SQL-FFF000?style=flat-square&logo=duckdb&logoColor=black)
-![Gemini](https://img.shields.io/badge/Gemini%20API-Interactions%20%2B%20Vision-4285F4?style=flat-square&logo=google&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Multi--Stage%20Ready-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated%20Tests-47%2F47%20Passing-22C55E?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-Air--Gapped%20LAN-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/Automated%20Tests-105%20Tests%20(10%20Suites)-22C55E?style=flat-square)
 ![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-EF4444?style=flat-square)
 
-[📘 Kiến trúc chi tiết (`ARCHITECTURE.md`)](./ARCHITECTURE.md) · [✨ Danh mục Tính năng (`FEATURES.md`)](./FEATURES.md) · [📝 Lịch sử Phiên bản (`CHANGELOG.md`)](./CHANGELOG.md)
+[📘 Kiến trúc chi tiết (`ARCHITECTURE.md`)](./ARCHITECTURE.md) · [🤖 OpenClaw Offline Integration (`openclaw/README.md`)](./openclaw/README.md) · [🌐 Triển khai LAN Air-Gapped (`docs/LAN_DEPLOYMENT_GUIDE.md`)](./docs/LAN_DEPLOYMENT_GUIDE.md) · [✨ Tính năng (`FEATURES.md`)](./FEATURES.md)
 
 </div>
 
 ---
 
-> [!NOTE]
-> **Về repository này:** Đây là trang **trưng bày kiến trúc, thiết kế hệ thống và demo** của dự án **DevAgent Studio**. Toàn bộ mã nguồn sản phẩm được quản lý tại repository **Private** (*All Rights Reserved*).
+## ✨ Năng lực chính (Phase 0 – 5C)
 
----
-
-## 🎯 Bài toán giải quyết
-
-Thay vì dừng ở một giao diện "nhiều AI chat qua lại với nhau", **DevAgent Studio** được thiết kế như một **AI Engineering Workspace chạy cục bộ (Local-First)** — không bắt buộc Docker hay Database rời (nhưng hỗ trợ đóng gói Docker đầy đủ) — giải quyết trọn vẹn 3 trụ cột công việc kỹ thuật hằng ngày với **khả năng kiểm soát, kiểm thử và hoàn tác (rollback)**:
-
-| Trụ cột | Năng lực cốt lõi |
+| Nhóm năng lực | Chi tiết tính năng đã triển khai |
 | :--- | :--- |
-| **💻 AI Software Development** | • Điều phối theo **Task Graph + Task Contract** & **Adaptive Routing** (tác vụ nhỏ chỉ gọi 1–2 Agent).<br>• Sửa code an toàn từng đoạn bằng `edit_file` kiểm tra **`expected_sha256`**, khớp duy nhất & trả unified diff.<br>• **Git Worktree + Diff Review + Merge/Discard** và **Git Snapshot & Rollback** 1 click.<br>• **Automated Test Runner** (`unittest`/`pytest`/`tsc`/`npm test`) gắn Windows Job Object, **Project Memory** tự phát hiện dữ liệu lỗi thời (`stale`), và **Live Web Preview** cô lập CSP. |
-| **📚 Document Intelligence & Hybrid RAG** | • Đọc trực tiếp `.pdf` (kèm phát hiện PDF scan), `.docx`, `.xlsx`, Markdown, mã nguồn và xuất báo cáo Word `.docx`.<br>• **Local Hybrid RAG trên SQLite:** kết hợp **SQLite FTS5 (BM25)** + **Vector Embedding 768 chiều (MRL)** (`gemini-embedding-001` → Ollama → FTS5 offline), hợp nhất **Reciprocal Rank Fusion (RRF)**.<br>• **Evidence Gate** chống bịa đặt, bọc `<retrieved_context trust="untrusted">` và bộ benchmark đo `Recall@K`, `MRR`, latency. |
-| **📊 Data Analytics & Multimodal Vision** | • **Dataset Inspector & DuckDB SQL:** soi cấu trúc `.csv`/`.xlsx`/`.parquet`/`.jsonl` gọn nhẹ (~500 tokens), chạy SQL tốc độ cao với **`SET enable_external_access = false;`** chống đọc file ngoài workspace.<br>• Chạy script phân tích & vẽ biểu đồ **Matplotlib (`Agg`)** tự động hiển thị ảnh biểu đồ inline ngay trong khung chat.<br>• **Multimodal Vision:** đính kèm ảnh chụp màn hình lỗi UI / sơ đồ kiến trúc để Agent nhìn trực tiếp và sửa code. |
-| **🎬 Optional Media & Automation** | • Chỉnh sửa/nén/ghép ảnh cục bộ bằng **Pillow**, tạo ảnh AI (**Gemini Nano Banana 2.1**), tạo giọng đọc WAV (**Gemini 3.8 Flash TTS**), tác vụ **FFmpeg có cấu trúc** (tự động nhận diện) và **Workflow Templates** khởi chạy 1 click. |
+| **🛡️ Phase 0 — Tin cậy, Bảo mật & Điều phối** | • **Tool Permission Engine 3 cấp (`LOW` / `MEDIUM` / `HIGH`)** thực thi cứng ở backend theo vai trò Agent & `owned_paths`, lưu đầy đủ **Audit Log** đã ẩn bí mật.<br>• **Security Hardening**: Phê duyệt một lần ràng buộc **SHA-256 digest** (chống TOCTOU), phân quyền giao tiếp đồng đội theo nguyên tắc **least-privilege intersection** (`ask_teammate` không kế thừa approval), khóa đồng thời theo kênh (`asyncio.Lock`), và bảo vệ ghi đè editor (`create_only` + `expected_mtime`).<br>• **Task-Based Orchestration (`Task Graph + Task Contract`)**, **Adaptive Routing** và **SQLite Persistent Job Queue (`bg_worker`)**. |
+| **💻 Phase 1 — AI Coding Workspace & Git Safety** | • **Sửa code an toàn (`edit_file`)** kiểm tra `expected_sha256`, khớp duy nhất 1 vị trí, ghi atomic & trả diff; tìm kiếm toàn repo (`grep_search`), đọc theo dòng (`read_file_lines`), soi DB SQLite chỉ đọc (`inspect_sqlite`), test API local (`http_request`).<br>• **Git Worktree + Diff Review + Merge/Discard** (kiểm tra khóa `base_sha` & `diff_digest` khi merge) và **Git Snapshot & Rollback** fail-closed.<br>• **Automated Test Runner** (`unittest`/`pytest`/`tsc`/`npm test`) gắn Windows Job Object, **Project Memory** phát hiện `stale`, **Live Web Preview** cô lập (`sandbox="allow-scripts"` + CSP `connect-src 'none'`). |
+| **📚 Phase 2 — Đọc PDF/Word/Excel & Local Hybrid RAG** | • Đọc trực tiếp `.pdf` (kèm phát hiện PDF scan), `.docx`, `.xlsx`, code/Markdown và xuất báo cáo Word `.docx` (`export_docx_report`).<br>• **Local Hybrid RAG trên SQLite**: kết hợp **SQLite FTS5 (BM25)** + **Vector Embedding 768 chiều** (ưu tiên Ollama `nomic-embed-text` khi ở Offline Mode, hoặc `gemini-embedding-001` MRL → fallback Ollama → fallback FTS5), gộp điểm **RRF**, **Evidence Gate** chống ảo giác, bọc `<retrieved_context trust="untrusted">`. |
+| **📊 Phase 3 — Dataset Engine & Multimodal Vision** | • **Dataset Inspector & DuckDB SQL**: `profile_dataset` (CSV/Excel/Parquet/JSONL gọn nhẹ không tràn token), `query_dataset_sql` (`read_xlsx`/openpyxl fallback, khóa cứng `SET enable_external_access = false;`), `run_data_script` (Matplotlib `Agg`, tự gom biểu đồ `.png`/`.svg` hiện thẳng trong khung chat).<br>• **Multimodal Vision**: tải ảnh chụp màn hình lỗi UI / sơ đồ kiến trúc ngay trên khung chat để Agent nhìn trực tiếp và sửa code. |
+| **🎬 Phase 4 — Optional Media Pack & Workflow Templates** | • Chỉnh sửa/nén/ghép ảnh cục bộ bằng **Pillow**, tạo ảnh AI (**Gemini Nano Banana 2.1**), tạo giọng đọc WAV (**Gemini 3.8 Flash TTS**), và **FFmpeg có cấu trúc**.<br>• **Workflow Templates**: **6 mẫu quy trình thực chiến** sẵn có (gồm *ETL Đa nguồn → SQL KPI → Auto-Report định kỳ*) + CRUD tạo mẫu riêng, khởi chạy 1 click. |
+| **🔒 Phase 5A — True 100% AI Offline Mode** | • **Chế độ Offline cứng (`OFFLINE_MODE`)**: chạy hoàn toàn cục bộ trên **Ollama** (`qwen2.5:3b` cho LLM + `nomic-embed-text` cho Embedding) với timeout tách biệt (`180s` LLM / `60s` embedding).<br>• **Chặn tuyệt đối mọi kết nối ra Internet**: khóa toàn bộ external egress ở LLM/fallback, RAG cloud embedding, `http_request` ra ngoài loopback, Gemini Media/TTS và tự động vô hiệu hóa Google Fonts trên giao diện. |
+| **📈 Phase 5B — Multi-Source ETL, SQL KPI & Auto-Report Scheduler** | • **Multi-Source ETL (`backend/data_pipeline.py`)**: nạp dữ liệu đa nguồn **JSON + Excel (`.xlsx`) + CSV**, làm sạch & chuẩn hóa, cách ly dòng lỗi vào `etl_rejects`, nạp idempotent vào SQLite Warehouse (`customers`, `products`, `orders`, `order_items`, `etl_runs`, `etl_rejects`).<br>• **SQL KPI Engine**: truy vấn tổng hợp bằng **JOIN + CTE + Window Functions** (`LAG`, `RANK`, `DENSE_RANK`, Rolling 7-period), tự động xuất báo cáo **Markdown (`.md`)**, **Word (`.docx`)** và biểu đồ **PNG (`.png`)**.<br>• **Auto-Report Scheduler (`backend/report_scheduler.py`)**: bộ lập lịch `asyncio` chạy nền định kỳ (**daily / weekly / monthly**) kèm API kích hoạt ngay. |
+| **🤖 Phase 5C — OpenClaw CLI Integration & Air-Gapped LAN** | • **OpenClaw Bridge (`backend/analytics_cli.py`)**: CLI mở SQLite chỉ đọc (`?mode=ro` + `PRAGMA query_only`) đi kèm Skill `openclaw/skills/sales-auto-report/SKILL.md` và **Fact-Verification Guardrail 2 lớp** chống model nhỏ (3B) đọc nhầm dấu tăng/giảm hay sai số liệu so với SQL Ground Truth.<br>• **Air-Gapped LAN Deployment**: `docker-compose.lan.yml` dùng mạng Docker `internal: true` (chặn container đi Internet) + **Nginx Reverse Proxy** (`deploy/nginx/team-ai-lan.conf`) giới hạn dải IP LAN RFC 1918, hỗ trợ WebSocket và chặn `/ws/terminal` mặc định trên LAN. |
 
 ---
 
@@ -43,60 +40,78 @@ Thay vì dừng ở một giao diện "nhiều AI chat qua lại với nhau", **
 
 ```mermaid
 flowchart TD
-    USER["Người dùng (Trình duyệt localhost:8899)"] --> UI["React 19 + TypeScript (Chat, Run Center, Workspace, Kanban, Settings)"]
+    USER["Người dùng (localhost:8899 / LAN Nginx :8080)"] --> UI["React 19 + TypeScript (Chat, Run Center, Workspace, Kanban, Settings)"]
     UI -->|HTTP + X-Session-Token / Cookie| API["FastAPI Backend + WebSockets (/ws/events, /ws/terminal)"]
 
-    API --> SEC["Security Guard (Host/DNS Rebinding, Session Token, CORS, SSRF)"]
+    API --> SEC["Security Guard (Host/ALLOWED_HOSTS, DNS Rebinding, Session Token, CORS, SSRF)"]
     SEC --> ORCH["Task-Based Orchestrator (Task Graph, Adaptive Routing, Git Safety, Memory)"]
-    SEC --> WORKER["SQLite Persistent Job Queue & Local Worker (bg_worker)"]
+    SEC --> WORKER["SQLite Persistent Job Queue (bg_worker) & Auto-Report Scheduler"]
 
-    ORCH --> GW["LLM Gateway (Gemini Interactions Text/Vision, Groq, OpenRouter, Ollama + Quota)"]
-    ORCH --> PERM["Tool Permission Engine 3 Cấp (LOW / MEDIUM / HIGH + Audit Logs)"]
+    ORCH --> GW["LLM Gateway (Ollama 100% Offline, Gemini API, Groq, OpenRouter + Quota)"]
+    ORCH --> PERM["Tool Permission Engine 3 Cấp (LOW / MEDIUM / HIGH + Digest Approval + Audit Logs)"]
     WORKER --> PERM
 
     PERM --> G1["Code, Git & Test (edit_file SHA-256, grep, Worktree/Snapshot, Test Runner)"]
     PERM --> G2["Docs & Hybrid RAG (pypdf/docx/xlsx, SQLite FTS5 + 768d Vector RRF)"]
-    PERM --> G3["Data Engine (DuckDB external_access=off, Pandas Profile, Matplotlib Agg)"]
-    PERM --> G4["Optional Media Pack (Pillow, Nano Banana 2.1, Gemini 3.8 TTS, FFmpeg)"]
+    PERM --> G3["Data & ETL Engine (DuckDB external_access=off, Multi-Source ETL, SQL KPI, Charts)"]
+    PERM --> G4["OpenClaw CLI Bridge (analytics_cli RO + Fact-Verification Guardrail)"]
 
-    G1 --> DB["SQLite WAL (16 bảng) + Workspace & _uploads/"]
+    G1 --> DB["SQLite WAL + Sales Warehouse + Workspace"]
     G2 --> DB
     G3 --> DB
     G4 --> DB
 ```
 
-> 👉 Xem sơ đồ tuần tự (Sequence Diagram), vai trò chi tiết 21 module Backend + 12 module Frontend và cấu trúc 16 bảng SQLite tại **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+---
+
+## 🚀 Cách chạy nhanh
+
+### 1. Chạy trực tiếp trên Windows (Mặc định)
+```powershell
+# Tạo file cấu hình từ mẫu (tùy chọn, KHÔNG commit .env)
+copy .env.example .env
+
+# Khởi chạy ứng dụng tại http://localhost:8899
+.\start.ps1
+# Hoặc nháy đúp start.bat (dừng bằng stop.bat, rebuild UI bằng rebuild-ui.bat)
+```
+- **Chế độ 100% AI Offline:** Cài [Ollama](https://ollama.com/), tải `ollama pull qwen2.5:3b` và `ollama pull nomic-embed-text`, sau đó bật **Offline Mode** trong Cài đặt ⚙️ (hoặc đặt `OFFLINE_MODE=1` trong `.env`).
+- **Chế độ Cloud / Hybrid:** Điền `GEMINI_API_KEY` (hoặc Groq/OpenRouter) trong phần Cài đặt ⚙️.
+
+### 2. Chạy bằng Docker (Local hoặc LAN Air-Gapped)
+```bash
+# Local (bind 127.0.0.1:8899)
+docker compose up --build -d
+
+# LAN Air-Gapped (Docker internal: true + Nginx Reverse Proxy)
+docker compose -f docker-compose.lan.yml up -d --build
+```
+> 📖 Xem hướng dẫn cấu hình IP allowlist, Firewall và kiểm chứng cách ly Internet tại **[docs/LAN_DEPLOYMENT_GUIDE.md](./docs/LAN_DEPLOYMENT_GUIDE.md)**.
+
+### 3. Chạy OpenClaw & CLI Phân tích KPI Offline
+```powershell
+.\.venv\Scripts\python.exe -m backend.analytics_cli etl --auto-seed
+.\.venv\Scripts\python.exe -m backend.analytics_cli kpi --period monthly
+.\.venv\Scripts\python.exe -m backend.analytics_cli report --period monthly --mode offline --formats md,docx
+```
+> 📖 Xem hướng dẫn tích hợp OpenClaw chi tiết tại **[openclaw/README.md](./openclaw/README.md)**.
 
 ---
 
-## 🤖 Đội Ngũ 5 Agent & Ma Trận 26 Tools
+## 🧪 Bộ kiểm thử tự động (105 Tests / 10 Suites)
 
-| Agent | Vai trò | Phạm vi công cụ tiêu biểu |
-| :--- | :--- | :--- |
-| 🧭 **Minh** (`leader`) | Team Leader & Điều phối | Lập kế hoạch, Task Graph, Kanban, `ask_human`, đọc tài liệu/RAG, báo cáo Word |
-| 🔎 **An** (`research`) | Nghiên cứu & Chiến lược | `read_document`, `search_knowledge`, `profile_dataset`, `query_dataset_sql`, `export_docx_report` |
-| ✍️ **Linh** (`content`) | Nội dung & Truyền thông | Soạn thảo Markdown/Word, tra cứu RAG, `generate_image`, `transform_image`, `generate_speech_tts` |
-| 💻 **Kiên** (`coder`) | Kỹ sư Full-Stack & Data | Toàn bộ nhóm Coding (`edit_file`, `grep_search`, `run_tests`, `inspect_sqlite`, `http_request`), `run_data_script`, `run_shell_command`, Media |
-| 🛡️ **Bình** (`reviewer`) | QA & Security Reviewer | Rà soát code/diff, `grep_search`, `run_tests`, `inspect_sqlite`, kiểm chứng dữ liệu & bảo mật |
+Toàn bộ kiểm thử chạy cô lập trên DB/thư mục tạm, bao phủ Bảo mật, Offline Mode, Permission Engine, Git Worktree/Snapshot, Hybrid RAG, DuckDB Isolation, Multi-Source ETL & SQL KPI, Report Scheduler, OpenClaw CLI Guardrail và LAN Host/Origin Security:
 
-### Cơ chế phân quyền 3 cấp thực thi cứng ở Backend
+```powershell
+# 1. Kiểm tra cú pháp Python toàn bộ backend
+python -m compileall -q backend
 
-| Cấp độ | Chính sách thực thi | Ví dụ Tools |
-| :--- | :--- | :--- |
-| 🟢 **LOW** *(9 tools)* | Tự động thực thi (chỉ đọc) | `list_files`, `read_file`, `read_file_lines`, `grep_search`, `inspect_sqlite`, `read_document`, `search_knowledge`, `profile_dataset`, `project_memory_read` |
-| 🔵 **MEDIUM** *(13 tools)* | Thực thi trong `allowed_tools` & `owned_paths` của Workspace/Worktree | `edit_file`, `write_file`, `run_tests`, `query_dataset_sql`, `export_docx_report`, `transform_image`, `generate_image`, `generate_speech_tts`, `http_request` *(localhost)* |
-| 🔴 **HIGH** *(4 tools)* | **Bắt buộc Human Approval** (tạm dừng Run) + ghi Audit Log | `delete_file`, `run_shell_command` *(nhạy cảm)*, `http_request` *(mạng ngoài)*, `run_data_script`, `process_media_ffmpeg` |
+# 2. Chạy toàn bộ 105 tests Backend (10 suites)
+python -B -m unittest discover -s backend/tests -q
 
----
-
-## 🛡️ Bảo Mật & Kiểm Chứng Kỹ Thuật
-
-- **Xác thực & Chống tấn công web cục bộ:** Bắt buộc `SESSION_TOKEN` hằng thời gian trên mọi endpoint nhạy cảm & WebSocket, kiểm tra `Host` header chống **DNS Rebinding**, chặn **SSRF** nội bộ/metadata IP (`169.254.169.254`), cô lập **Live Web Preview** bằng `<iframe sandbox="allow-scripts">` (không `allow-same-origin`) + header `Content-Security-Policy: ... connect-src 'none'`.
-- **Cô lập dữ liệu & tiến trình:** DuckDB bật `SET enable_external_access = false;`; subprocess dùng `create_subprocess_exec` với env đã xóa API keys + **Windows Job Object** + diệt cây tiến trình `taskkill /T /F`; tùy chọn tách bí mật sang `secrets.env` ngoài thư mục dự án; hỗ trợ **Docker multi-stage non-root**.
-- **Kết quả kiểm định tự động:**
-  - **47 / 47** bài kiểm thử tự động (`unittest` cô lập trên DB/env tạm) **PASS** — bao phủ Security, Permission Engine, Git Worktree & Rollback, Test Runner, Hybrid RAG, DuckDB Isolation, Vision, Media & Workflow Templates.
-  - **Independent QA & Security Audit:** `0` lỗi P0 / P1 / P2.
-  - **RAG Benchmark (tập kiểm thử mẫu):** `Recall@5 = 1.0`, `MRR = 1.0`, độ trễ trung bình `~12ms` (SQLite FTS5 + NumPy 768d).
+# 3. Kiểm tra TypeScript & build Frontend
+cd frontend && npm ci && npx tsc -b --noEmit && npm run build
+```
 
 ---
 
@@ -105,7 +120,7 @@ flowchart TD
 ### 1. Run Center — Audit Log 3 Cấp (`LOW / MEDIUM / HIGH`), Timeline & Token/Cost
 ![Run Center Audit Log](./media/run-center-audit-log.jpg)
 
-### 2. Multi-Agent Thực Thi Chuỗi 4 Tool & Tạo File Artifacts Trực Tiếp Trong Chat
+### 2. Multi-Agent Thực Thi Chuỗi Tool & Tạo File Artifacts Trực Tiếp Trong Chat
 ![Agent tạo file artifacts](./media/agent-artifacts-chat.jpg)
 
 ### 3. Kho Tri Thức Cục Bộ — Local Hybrid RAG (SQLite FTS5 + Embedding 768d)
@@ -126,21 +141,7 @@ flowchart TD
 
 ---
 
-## 🧠 Technical Challenges & Engineering Decisions (Trade-offs)
+## 🔒 License & Source-Available Notice
 
-| Thách thức kỹ thuật | Quyết định kiến trúc & Lý do lựa chọn |
-| :--- | :--- |
-| **1. Làm sao có Hybrid RAG mạnh mà không bắt người dùng cài Docker / Vector DB rời?** | Kết hợp **SQLite FTS5 (BM25)** có sẵn trong Python với **Embedding 768 chiều (MRL)** lưu dạng `float32` BLOB + tính cosine bằng **NumPy** và hợp nhất **RRF**. Với quy mô cá nhân/repo vừa (< 50.000 chunks), dung lượng RAM chỉ ~146 MiB (thay vì ~586 MiB ở 3072d), vẫn chạy offline 100% bằng FTS5 nếu không có API key. |
-| **2. Ngăn LLM ghi đè nhầm code hoặc phá hỏng dự án khi nhiều Agent cùng làm việc?** | Thay vì chỉ có `write_file` ghi đè cả file, triển khai `edit_file(path, old_text, new_text, expected_sha256)` yêu cầu khớp hash SHA-256 + khớp duy nhất 1 vị trí + ghi atomic; kết hợp **Git Worktree** hoặc **Git Snapshot/Rollback** tự động trước mỗi Run. |
-| **3. Làm sao cho AI chạy SQL DuckDB trên CSV/Excel nhưng không đọc lén `.env` hay file hệ thống?** | Nạp riêng tệp trong workspace đã qua `_resolve_safe_path` vào bảng in-memory `data` trước, sau đó khóa cứng **`SET enable_external_access = false;`** và chỉ cho phép câu lệnh chỉ đọc (`SELECT`/`WITH`/`SUMMARIZE`) trước khi thực thi truy vấn của Agent. |
-| **4. Chặn Prompt Injection từ tài liệu PDF/Word/Web buộc Agent chạy lệnh phá hoại?** | Không dựa vào mỗi System Prompt: mọi lời gọi tool đi qua **Tool Permission Engine 3 cấp** thực thi cứng ở backend (`allowed_tools`, `owned_paths`, `max_tool_calls`, bắt buộc Human Approval cho cấp `HIGH`), ghi **Audit Log** đã ẩn bí mật, và cô lập Web Preview bằng `<iframe sandbox="allow-scripts">` (cấm `allow-same-origin`) + CSP `connect-src 'none'`. |
-| **5. Tránh treo Event Loop FastAPI & zombie process trên Windows?** | Đẩy toàn bộ Git subprocess, RAG indexing, DuckDB và tác vụ dài sang **SQLite Persistent Job Queue (`bg_worker`)** & `asyncio.to_thread`; gắn **Windows Job Object** (`KILL_ON_JOB_CLOSE`) + `taskkill /T /F` và tách coroutine đọc WebSocket để nút Stop dừng tiến trình ngay lập tức. |
-
----
-
-## 🔒 Source Code Availability
-
-**DevAgent Studio** is a privately developed AI engineering project.
-This public repository serves as a **technical portfolio and product showcase**, featuring system architecture ([ARCHITECTURE.md](./ARCHITECTURE.md)), feature status ([FEATURES.md](./FEATURES.md)), release history ([CHANGELOG.md](./CHANGELOG.md)), engineering decisions, and UI demonstrations.
-
-The implementation source code is maintained in a **private repository** and is not publicly distributed (**Copyright © 2026 QuanDang317 — All Rights Reserved**). Technical discussions and live project demonstrations are welcome.
+**Copyright © 2026 QuanDang317 — All Rights Reserved.**  
+Source code in this repository is made publicly viewable **solely for portfolio review and technical evaluation**. Please see [LICENSE](./LICENSE) for terms.

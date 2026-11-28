@@ -1,0 +1,46 @@
+services:
+  team-ai-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Đặt 0 nếu muốn ảnh nhẹ hơn (~150MB) và không cần xử lý video/audio FFmpeg
+        INSTALL_FFMPEG: "1"
+    image: team-ai-studio:latest
+    container_name: team-ai-studio
+    restart: unless-stopped
+
+    # Bind chỉ về 127.0.0.1 trên máy host để bảo vệ ứng dụng không bị lộ ra mạng LAN
+    ports:
+      - "127.0.0.1:${APP_PORT:-8899}:8899"
+
+    # Tự động nạp file .env nếu có trên máy host (không báo lỗi nếu chưa tạo .env)
+    env_file:
+      - path: .env
+        required: false
+
+    environment:
+      APP_PORT: "8899"
+      PUBLIC_APP_PORT: "${APP_PORT:-8899}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      WORKSPACE_DIR: "/app/workspace"
+      CREW_SECRET_ENV_PATH: "/app/data/secrets.env"
+      CREW_ISOLATED_SECRETS: "1"
+      # Bật 1 nếu muốn kết nối tới Ollama đang chạy trên máy host qua http://host.docker.internal:11434/v1
+      ALLOW_REMOTE_OLLAMA: "${ALLOW_REMOTE_OLLAMA:-0}"
+      TZ: "Asia/Ho_Chi_Minh"
+
+    # Cho phép container gọi Ollama chạy trên máy Windows/Mac host khi cần
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # Lưu bền vững SQLite DB, secrets.env và thư mục làm việc của Agent
+    volumes:
+      - ./data:/app/data
+      - ./workspace:/app/workspace
+
+    # Tăng cường bảo mật & giới hạn tài nguyên container
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    cpus: "2.0"

@@ -1,0 +1,130 @@
+{
+  "benchmark_name": "Team-Agents Personal Evaluation Suite",
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "bugfix_api_regression",
+      "title": "Fix API regression and run unit regression test",
+      "category": "bugfix",
+      "workflow_type": "bugfix",
+      "prompt": "Fix the off-by-one pagination bug in list_items() so page=1 returns the first page, and add a regression test.",
+      "workspace_setup": {
+        "app_pagination.py": "def paginate(items, page=1, page_size=10):\n    start = page * page_size\n    return items[start:start + page_size]\n",
+        "tests/test_pagination.py": "import unittest\nfrom app_pagination import paginate\n\nclass PaginationTest(unittest.TestCase):\n    def test_first_page(self):\n        self.assertEqual(paginate([1, 2, 3, 4], page=1, page_size=2), [1, 2])\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Root cause fixed in app_pagination.py",
+          "Regression test passes with exit_code=0"
+        ],
+        "required_files": ["app_pagination.py", "tests/test_pagination.py"],
+        "required_tests": ["python -m unittest tests/test_pagination.py"],
+        "requires_citations": false,
+        "requires_review": true
+      }
+    },
+    {
+      "id": "git_env_order_dependency",
+      "title": "Diagnose and fix order-dependent Git env bug",
+      "category": "bugfix",
+      "workflow_type": "bugfix",
+      "prompt": "Diagnose why git init fails after env-mutating tests on Windows when GIT_CONFIG_COUNT=1 without GIT_CONFIG_VALUE_0, fix the git runner, and prove tests pass.",
+      "workspace_setup": {
+        "git_runner.py": "import subprocess\ndef run_git(cwd, args):\n    return subprocess.run(['git', *args], cwd=str(cwd), capture_output=True, text=True)\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Subprocess git env strips malformed GIT_CONFIG_* entries",
+          "Torn env regression test passes"
+        ],
+        "required_files": ["git_runner.py", "tests/test_git_env.py"],
+        "required_tests": ["python -m unittest tests/test_git_env.py"],
+        "requires_citations": false,
+        "requires_review": true
+      }
+    },
+    {
+      "id": "feature_with_review",
+      "title": "Implement small feature with tests and reviewer sign-off",
+      "category": "feature",
+      "workflow_type": "feature",
+      "prompt": "Implement a slugify(text) helper supporting Vietnamese diacritics, write unit tests, and pass reviewer verification.",
+      "workspace_setup": {
+        "slug_helper.py": "def slugify(text: str) -> str:\n    raise NotImplementedError\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Implemented slugify helper cleanly",
+          "Unit tests cover edge cases and pass",
+          "Reviewer verifies implementation"
+        ],
+        "required_files": ["slug_helper.py", "tests/test_slug_helper.py"],
+        "required_tests": ["python -m unittest tests/test_slug_helper.py"],
+        "requires_citations": false,
+        "requires_review": true
+      }
+    },
+    {
+      "id": "rag_doc_research",
+      "title": "Research workspace docs and cite exact file/section",
+      "category": "research",
+      "workflow_type": "research",
+      "prompt": "Research the workspace architecture doc and report the session authentication header and allowed loopback hosts with exact file and section citations.",
+      "workspace_setup": {
+        "docs/ARCHITECTURE.md": "# Security Architecture\n\n## Session Token\nAll protected HTTP endpoints require the `X-Session-Token` header.\n\n## Host Guard\nAllowed loopback hostnames: `localhost`, `127.0.0.1`, `::1`, `testserver`.\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Identifies X-Session-Token header",
+          "Cites exact source file and section"
+        ],
+        "required_files": [],
+        "required_tests": [],
+        "requires_citations": true,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "data_duckdb_analysis",
+      "title": "Profile and query local CSV dataset safely",
+      "category": "data",
+      "workflow_type": "research",
+      "prompt": "Profile sales.csv, compute total revenue per region using read-only SQL, and summarize the top region with source citation.",
+      "workspace_setup": {
+        "sales.csv": "region,orders,revenue\nNorth,12,1500\nSouth,18,2400\nCentral,8,950\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Profiles sales.csv row and column counts",
+          "Computes top region revenue accurately",
+          "Cites sales.csv"
+        ],
+        "required_files": [],
+        "required_tests": [],
+        "requires_citations": true,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "security_hardening_check",
+      "title": "Audit and harden input validation with regression test",
+      "category": "security",
+      "workflow_type": "review",
+      "prompt": "Audit safe_join(base_dir, user_path) for sibling-prefix path traversal and Windows ADS bypasses, harden it, and add a security regression test.",
+      "workspace_setup": {
+        "path_guard.py": "from pathlib import Path\ndef safe_join(base_dir: Path, user_path: str) -> Path:\n    target = (base_dir / user_path).resolve()\n    if not str(target).startswith(str(base_dir.resolve())):\n        raise ValueError('Escape')\n    return target\n"
+      },
+      "verification": {
+        "expected_criteria": [
+          "Replaces string prefix check with Path.is_relative_to",
+          "Blocks Windows ADS colons and reserved names",
+          "Security regression test passes"
+        ],
+        "required_files": ["path_guard.py", "tests/test_path_guard.py"],
+        "required_tests": ["python -m unittest tests/test_path_guard.py"],
+        "requires_citations": false,
+        "requires_review": true
+      }
+    }
+  ]
+}

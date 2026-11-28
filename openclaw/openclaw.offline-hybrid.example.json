@@ -1,0 +1,70 @@
+{
+  "$comment": "Template cấu hình OpenClaw Offline-First (Ollama qwen2.5:3b primary) + Online Fallback (Gemini/Groq qua biến môi trường) + Cron báo cáo định kỳ. Không lưu API key thật vào file này.",
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "ollama/qwen2.5:3b",
+        "fallbacks": [
+          "google/gemini-2.5-flash"
+        ]
+      },
+      "timeoutSeconds": 300,
+      "workspace": "~/.openclaw/workspace"
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "ollama": {
+        "api": "ollama",
+        "apiKey": "ollama-local",
+        "baseUrl": "http://127.0.0.1:11434",
+        "models": [
+          {
+            "id": "qwen2.5:3b",
+            "name": "qwen2.5:3b",
+            "reasoning": false,
+            "input": ["text"],
+            "contextWindow": 32768,
+            "maxTokens": 16384,
+            "compat": {
+              "supportsTools": true,
+              "supportsJsonSchemaResponseFormat": true,
+              "supportsUsageInStreaming": true
+            },
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "cron": {
+    "enabled": true,
+    "maxConcurrent": 1,
+    "jobs": [
+      {
+        "id": "daily-sales-kpi-report",
+        "schedule": "0 8 * * *",
+        "agent": "main",
+        "timeoutSeconds": 300,
+        "payload": {
+          "message": "Sử dụng skill sales-auto-report để chạy ETL và xuất báo cáo daily ở chế độ --mode offline."
+        }
+      },
+      {
+        "id": "monthly-sales-kpi-report",
+        "schedule": "0 8 1 * *",
+        "agent": "main",
+        "timeoutSeconds": 300,
+        "payload": {
+          "message": "Sử dụng skill sales-auto-report để chạy ETL và xuất báo cáo monthly ở chế độ --mode offline."
+        }
+      }
+    ]
+  }
+}

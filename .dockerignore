@@ -1,0 +1,40 @@
+# Git & IDE metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Python local virtual environments & caches
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Node local dependencies & previous builds
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Secrets & local runtime data (NEVER bake into Docker image!)
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Workspace user files (mounted as volume at runtime)
+workspace/*
+!workspace/README.md
+.crew-worktrees/
+
+# Windows helper scripts & docs not needed in container build
+*.bat
+*.ps1
+*.md
+!workspace/README.md

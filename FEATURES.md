@@ -30,7 +30,10 @@ Tài liệu liệt kê minh bạch trạng thái từng tính năng trong **DevA
 | **Dataset & Vision** | Multimodal Vision (gửi ảnh chụp màn hình lỗi UI / sơ đồ) | ✅ Implemented | Gemini Interactions API + OpenAI-compat kèm fallback text-only |
 | **Media & Đóng gói** | Chỉnh sửa ảnh cục bộ Pillow & Tạo ảnh/TTS Gemini | ✅ Implemented | Nano Banana 2.1 (`gemini-nano-banana-2.1`) + Gemini 3.8 Flash TTS (`.wav`) |
 | **Media & Đóng gói** | Xử lý Video/Audio FFmpeg có cấu trúc (5 thao tác an toàn) | 🧩 Optional | Tự phát hiện `ffmpeg` trên host (cài sẵn trong Docker image) |
-| **Media & Đóng gói** | Docker Multi-Stage (`Dockerfile` + `docker-compose.yml`) | 🧩 Optional | Non-root user, bind `127.0.0.1`, `no-new-privileges`, `HEALTHCHECK` |
+| **Media & Đóng gói** | Docker Multi-Stage (`Dockerfile` + `docker-compose.yml` + `docker-compose.lan.yml`) | ✅ Implemented | Non-root user, local `127.0.0.1` hoặc LAN Air-Gapped (`internal: true` + Nginx) |
+| **AI Offline (Phase 5A)** | Chế độ 100% AI Offline (`OFFLINE_MODE`) với Ollama (`qwen2.5:3b`, `nomic-embed-text`) | ✅ Implemented | Chặn tuyệt đối 4 đường egress (LLM, RAG, HTTP tool, Media) & Google Fonts |
+| **ETL & Auto-Report (Phase 5B)** | Multi-Source ETL (JSON/XLSX/CSV) → SQLite Warehouse → SQL KPI → Scheduler | ✅ Implemented | Idempotent upsert, bảng `etl_rejects`, Window Functions, xuất `.md`/`.docx`/`.png` |
+| **OpenClaw & LAN (Phase 5C)** | OpenClaw CLI (`backend/analytics_cli.py`, `sales-auto-report` Skill) & Nginx LAN | ✅ Implemented | SQLite `?mode=ro`, Fact-Verification Guardrail 2 lớp, IP allowlist RFC 1918 |
 | **Định hướng tiếp theo** | OCR cục bộ tự động cho PDF scan không có text layer | 🗓️ Planned | Hiện đã tự phát hiện PDF scan và gợi ý đọc qua Vision |
 | **Định hướng tiếp theo** | Cross-Encoder Reranking cho kho tài liệu > 50.000 chunks | 🗓️ Planned | Chỉ kích hoạt sau khi benchmark chứng minh tăng MRR thực tế |
 | **Định hướng tiếp theo** | Tích hợp MCP (Model Context Protocol) Client mở rộng | 🗓️ Planned | Tận dụng ranh giới Tool Registry & Permission Engine sẵn có |

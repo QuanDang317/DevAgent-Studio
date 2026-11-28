@@ -4,6 +4,14 @@ Lịch sử phát triển và các mốc kiểm định kỹ thuật của **Dev
 
 ---
 
+## [v2.5.0] — True 100% AI Offline, Multi-Source ETL/SQL KPI, OpenClaw & Air-Gapped LAN (Phase 5A–5C)
+- **Phase 5A (True AI Offline):** Hỗ trợ `OFFLINE_MODE` chạy hoàn toàn cục bộ trên Ollama (`qwen2.5:3b` + `nomic-embed-text`), khóa tuyệt đối external egress trên toàn bộ 4 tầng (LLM, RAG, HTTP tool, Media) và tắt Google Fonts.
+- **Phase 5B (Multi-Source ETL & Auto-Report Scheduler):** Bổ sung `backend/data_pipeline.py` (ETL idempotent JSON/Excel/CSV → SQLite Warehouse 4 bảng + bảng cách ly `etl_rejects`, SQL KPI với JOIN/CTE/Window Functions, xuất `.md`/`.docx`/`.png`) và `backend/report_scheduler.py` (`asyncio` daily/weekly/monthly).
+- **Phase 5C (OpenClaw CLI & Air-Gapped LAN):** Bổ sung `backend/analytics_cli.py` (SQLite `?mode=ro` + Fact-Verification Guardrail 2 lớp), Skill `openclaw/skills/sales-auto-report/SKILL.md`, `docker-compose.lan.yml` (`internal: true`) và `deploy/nginx/team-ai-lan.conf` (RFC 1918 allowlist, WebSocket Upgrade, chặn `/ws/terminal`).
+- **Source-Available Release:** Công khai mã nguồn sạch dưới giấy phép **All Rights Reserved (Source-Available)** kèm **105 bài kiểm thử tự động** (10 suites) PASS 100%.
+
+---
+
 ## [v2.0.0] — AI Engineering Workspace (Full Roadmap V2)
 
 ### Phase 4 — Optional Media Pack, Workflow Templates & Docker

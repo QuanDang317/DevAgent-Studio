@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local audit reports
+audit-reports/
+
+# Secrets & local data
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-shm
+*.db-wal
+workspace/*
+!workspace/README.md
+.crew-worktrees/
+
+# OS
+.DS_Store
+Thumbs.db
