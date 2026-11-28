@@ -1,6 +1,6 @@
 # 📘 ARCHITECTURE & ENGINEERING GUIDE — `Team AI Studio` (`Team-Agents`)
 
-> **Mục đích tài liệu:** Sổ tay kỹ thuật toàn diện ghi lại toàn bộ kiến trúc hệ thống, vai trò từng file, cơ chế phân quyền 5 Agent × 26 Tools, luồng xử lý End-to-End, thiết kế cơ sở dữ liệu SQLite, các cơ chế bảo mật và toàn bộ nội dung triển khai từ **Phase 0 → Phase 4**, giúp bạn dễ dàng mở ra đọc, nghiên cứu, bảo trì hoặc mở rộng dự án sau này.
+> **Mục đích tài liệu:** Sổ tay kỹ thuật toàn diện ghi lại toàn bộ kiến trúc hệ thống, vai trò từng file, cơ chế phân quyền 5 Agent × 26 Tools, luồng xử lý End-to-End, thiết kế cơ sở dữ liệu SQLite, các cơ chế bảo mật và toàn bộ nội dung triển khai từ **Phase 0 → Phase 5C**, giúp bạn dễ dàng mở ra đọc, nghiên cứu, bảo trì hoặc mở rộng dự án sau này.
 
 ---
 
@@ -88,7 +88,7 @@ sequenceDiagram
 
 ---
 
-## 3. Lịch Sử & Chi Tiết Toàn Bộ Các Giai Đoạn (Phase 0 → Phase 4)
+## 3. Lịch Sử & Chi Tiết Toàn Bộ Các Giai Đoạn (Phase 0 → Phase 5C)
 
 ### Đợt tiền đề: Kiểm duyệt & Vá lỗi toàn diện (Hardening Pass)
 - **Bảo mật nền:** Bắt buộc `X-Session-Token` / cookie `crew_session` vô điều kiện trên mọi API nhạy cảm; thêm `is_allowed_host()` chống DNS Rebinding; chặn SSRF trên `OLLAMA_BASE_URL`; chặn đổi workspace vào thư mục gốc `ROOT_DIR`, `backend/`, `data/`, hoặc thư mục hệ thống.
@@ -142,14 +142,24 @@ sequenceDiagram
 - **Vấn đề giải quyết:** Đáp ứng tác vụ tạo/xử lý ảnh, tạo giọng đọc thuyết minh, thao tác video ngắn FFmpeg ở mức tùy chọn (không làm nặng lõi) và tái sử dụng nhanh các quy trình làm việc lặp lại.
 - **Thành phần chính:**
   - `backend/media_tools.py`: `transform_image` (Pillow cục bộ: `resize`, `crop`, `convert`, `thumbnail`, `watermark`, `grid`), `generate_image` (Gemini Nano Banana 2.1), `generate_speech_tts` (Gemini 3.8 Flash TTS xuất `.wav`), và `process_media_ffmpeg` (5 thao tác có cấu trúc `trim`, `compress`, `extract_audio`, `burn_subtitles`, `slideshow`, tự kiểm tra có `ffmpeg` hay không).
-  - `backend/workflow_templates.py`: Bảng `workflow_templates` với 5 mẫu chuẩn thực chiến sẵn có + CRUD tạo/xóa mẫu riêng + API chạy mẫu 1 click (`POST /api/templates/{id}/run`).
+  - `backend/workflow_templates.py`: Bảng `workflow_templates` với 6 mẫu chuẩn thực chiến sẵn có (bao gồm *ETL Đa nguồn → SQL KPI → Auto-Report định kỳ*) + CRUD tạo/xóa mẫu riêng + API chạy mẫu 1 click (`POST /api/templates/{id}/run`).
   - **Giao diện Media & Templates:** `ArtifactDrawer.tsx` phát trực tiếp `<audio>` & `<video>`, `ChatArea.tsx` phát Audio inline & popup chọn **Mẫu quy trình**, `RunCenterPanel.tsx` có tab **Media & Templates**.
+
+### Phase 5A – 5C: True 100% AI Offline, Multi-Source ETL/SQL KPI, OpenClaw CLI & Air-Gapped LAN
+- **Phase 5A — True 100% AI Offline (`offline_mode`):** Chạy hoàn toàn cục bộ trên **Ollama** (`qwen2.5:3b` cho LLM, `nomic-embed-text` cho Embedding) với split timeout (`180s` LLM / `60s` embedding), khóa tuyệt đối external egress trên toàn bộ 4 tầng (LLM/fallback, RAG cloud embedding, `http_request` ra ngoài loopback, Gemini Media/TTS) và tự động tắt Google Fonts trên giao diện.
+- **Phase 5B — Multi-Source ETL, SQL KPI Warehouse & Auto-Report Scheduler:**
+  - `backend/data_pipeline.py`: Nạp dữ liệu đa nguồn **JSON + Excel (`.xlsx`) + CSV** idempotent vào kho SQLite `workspace/analytics/sales_warehouse.db` (6 bảng: `customers`, `products`, `orders`, `order_items`, `etl_runs`, `etl_rejects`), cách ly dòng lỗi vào `etl_rejects`, tính KPI bằng **JOIN + CTE + Window Functions** (`LAG`, `RANK`, `DENSE_RANK`, Rolling 7-period), và xuất báo cáo `.md`, `.docx`, biểu đồ `.png`.
+  - `backend/report_scheduler.py`: Bộ lập lịch `asyncio` chạy nền định kỳ (`daily` / `weekly` / `monthly`), lưu cấu hình trong bảng `report_schedules` của `data/team_agents.db` kèm API kích hoạt ngay.
+- **Phase 5C — OpenClaw CLI Bridge, Evaluation Harness & Air-Gapped LAN:**
+  - `backend/analytics_cli.py` + `openclaw/skills/sales-auto-report/SKILL.md`: Cầu nối CLI chỉ đọc SQLite (`?mode=ro` + `PRAGMA query_only`) đi kèm **Fact-Verification Guardrail 2 lớp** chống model nhỏ đọc nhầm dấu tăng/giảm hay sai số liệu so với SQL Ground Truth.
+  - `backend/eval_harness.py` + `backend/eval_cases.example.json`: Bộ harness benchmark đánh giá chất lượng phản hồi, trích dẫn, độ trễ và chi phí theo bộ test case chuẩn hóa.
+  - `docker-compose.lan.yml` + `deploy/nginx/team-ai-lan.conf` + `docs/LAN_DEPLOYMENT_GUIDE.md`: Triển khai mạng nội bộ LAN cô lập Internet bằng Docker `internal: true` và Nginx Reverse Proxy giới hạn dải IP RFC 1918, hỗ trợ WebSocket và chặn `/ws/terminal` mặc định.
 
 ---
 
 ## 4. Vai Trò Chi Tiết Từng File Trong Dự Án
 
-### 4.1. Backend (`backend/`) — 21 files Python
+### 4.1. Backend (`backend/`) — 25 modules Python (+ `__init__.py` & 10 test suites)
 
 | File | Vai trò cốt lõi |
 | :--- | :--- |
@@ -171,7 +181,11 @@ sequenceDiagram
 | `backend/rag_service.py` | Local Hybrid RAG: schema FTS5 + vector 768d, chunking, incremental indexing theo SHA-256, RRF hybrid search, Evidence Gate và `benchmark_rag`. |
 | `backend/data_tools.py` | `profile_dataset`, `query_dataset_sql` (DuckDB `enable_external_access=false`, `read_xlsx`/openpyxl fallback) và `run_data_script` (`MPLBACKEND=Agg`, auto-collect charts). |
 | `backend/media_tools.py` | Pillow local transforms, Gemini Nano Banana 2.1 image gen, Gemini 3.8 Flash TTS, và FFmpeg structured ops tùy chọn. |
-| `backend/workflow_templates.py` | Bảng SQLite `workflow_templates`, 5 mẫu quy trình mặc định và CRUD/render prompt. |
+| `backend/workflow_templates.py` | Bảng SQLite `workflow_templates`, 6 mẫu quy trình mặc định và CRUD/render prompt. |
+| `backend/data_pipeline.py` | Multi-Source ETL (JSON/Excel/CSV) → SQLite Sales Warehouse (`sales_warehouse.db`), bảng cách ly `etl_rejects`, SQL KPI (JOIN/CTE/Window Functions) và xuất `.md`/`.docx`/`.png`. |
+| `backend/report_scheduler.py` | Bộ lập lịch `asyncio` chạy báo cáo định kỳ (`daily`/`weekly`/`monthly`), quản lý bảng `report_schedules` và trigger thủ công. |
+| `backend/analytics_cli.py` | OpenClaw CLI Bridge (`etl`, `kpi`, `sql` `?mode=ro`, `report --mode offline\|hybrid`) kèm Fact-Verification Guardrail 2 lớp. |
+| `backend/eval_harness.py` | Evaluation Benchmark Harness chạy tập kịch bản `eval_cases.example.json` đo chất lượng, độ trễ và chi phí. |
 | `backend/ws_manager.py` | Quản lý kết nối `/ws/events` có per-socket `asyncio.Lock` và timeout `3.0s` chống slow-consumer. |
 | `backend/terminal_ws.py` | WebSocket `/ws/terminal` chạy lệnh bất đồng bộ tách luồng đọc WS, cho phép `kill` giữa chừng và giải mã UTF-8 incremental. |
 
@@ -218,13 +232,14 @@ sequenceDiagram
 
 ## 6. Sơ Đồ Cơ Sở Dữ Liệu SQLite (`data/team_agents.db`)
 
-Hệ thống dùng **1 file SQLite duy nhất** chạy ở chế độ `WAL` (`journal_mode=WAL`, `busy_timeout=15000`) gồm **16 bảng** (mọi nâng cấp đều là additive migration an toàn):
+Hệ thống dùng **1 file SQLite lõi** (`data/team_agents.db`) chạy ở chế độ `WAL` (`journal_mode=WAL`, `busy_timeout=15000`) gồm **17 bảng** (mọi nâng cấp đều là additive migration an toàn), kết hợp tùy chọn kho phân tích tách biệt `workspace/analytics/sales_warehouse.db` gồm **6 bảng**:
 
 - **Nhóm Hội thoại & Đội ngũ (4 bảng):** `agents` (kèm `allowed_tools_json`), `channels`, `messages` (kèm `artifacts_json`, `tool_calls_json`, token/cost), `tasks` (Kanban).
 - **Nhóm Điều phối & Giám sát Run (4 bảng):** `jobs` (kèm `task_graph_json`, `snapshot_ref`, `worktree_path`, `tokens_total`, `cost_total`, `test_summary_json`), `job_steps`, `audit_logs`, `usage_logs`.
-- **Nhóm Hạ tầng Nền, Bộ nhớ & Upload (4 bảng):** `app_settings`, `background_jobs` (hàng đợi worker bền vững), `project_memory` (kèm `source_ref`, `source_sha256`, `status`), `uploads` (quản lý file trong `_uploads/`).
+- **Nhóm Hạ tầng Nền, Bộ nhớ & Upload (4 bảng):** `app_settings` (bao gồm `offline_mode` / `offline_model`), `background_jobs` (hàng đợi worker bền vững), `project_memory` (kèm `source_ref`, `source_sha256`, `status`), `uploads` (quản lý file trong `_uploads/`).
 - **Nhóm Local Hybrid RAG (3 bảng):** `rag_documents`, `rag_chunks` (lưu `embedding_blob` float32 768d), `rag_chunks_fts` (bảng ảo FTS5 `unicode61`).
-- **Nhóm Tự động hóa (1 bảng):** `workflow_templates` (5 mẫu mặc định + mẫu người dùng tự tạo).
+- **Nhóm Tự động hóa & Lập lịch (2 bảng):** `workflow_templates` (6 mẫu mặc định + mẫu người dùng tự tạo) và `report_schedules` (lịch báo cáo tự động daily/weekly/monthly).
+- **Kho Phân tích Bán hàng (`workspace/analytics/sales_warehouse.db` — 6 bảng):** `customers`, `products`, `orders`, `order_items`, `etl_runs`, `etl_rejects`.
 
 ---
 

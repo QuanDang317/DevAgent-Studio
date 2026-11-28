@@ -10,7 +10,7 @@ Tài liệu liệt kê minh bạch trạng thái từng tính năng trong **DevA
 | :--- | :--- | :---: | :--- |
 | **Điều phối Multi-Agent** | Phòng họp nhóm & Chat 1-1 với 5 Agent tùy chỉnh | ✅ Implemented | Hỗ trợ `@Tên` (lọc code block chống gọi nhầm) & `ask_teammate` |
 | **Điều phối Multi-Agent** | Task Graph, Task Contract & Adaptive Routing | ✅ Implemented | Tự điều phối 1–3 Agent theo độ phức tạp; theo dõi `tokens_total`/`cost_total` |
-| **Điều phối Multi-Agent** | Workflow Templates (5 mẫu sẵn + CRUD tùy chỉnh) | ✅ Implemented | Bảo vệ mẫu mặc định, khởi chạy 1 click từ Chat & Run Center |
+| **Điều phối Multi-Agent** | Workflow Templates (6 mẫu sẵn + CRUD tùy chỉnh) | ✅ Implemented | Bảo vệ mẫu mặc định, khởi chạy 1 click từ Chat & Run Center |
 | **Bảo mật & Quản trị** | Tool Permission Engine 3 cấp (`LOW` / `MEDIUM` / `HIGH`) | ✅ Implemented | Thực thi cứng ở backend cho 26 tools, chặn `owned_paths` traversal `..` |
 | **Bảo mật & Quản trị** | Audit Log tự ẩn bí mật (`api_key`, `token`, `password`) | ✅ Implemented | Lưu SQLite, hiển thị trực tiếp trong Run Center |
 | **Bảo mật & Quản trị** | Session Token, Host/DNS Rebinding & SSRF Guard | ✅ Implemented | Xác thực vô điều kiện mọi REST & WebSocket nhạy cảm |
@@ -31,7 +31,7 @@ Tài liệu liệt kê minh bạch trạng thái từng tính năng trong **DevA
 | **Media & Đóng gói** | Chỉnh sửa ảnh cục bộ Pillow & Tạo ảnh/TTS Gemini | ✅ Implemented | Nano Banana 2.1 (`gemini-nano-banana-2.1`) + Gemini 3.8 Flash TTS (`.wav`) |
 | **Media & Đóng gói** | Xử lý Video/Audio FFmpeg có cấu trúc (5 thao tác an toàn) | 🧩 Optional | Tự phát hiện `ffmpeg` trên host (cài sẵn trong Docker image) |
 | **Media & Đóng gói** | Docker Multi-Stage (`Dockerfile` + `docker-compose.yml` + `docker-compose.lan.yml`) | ✅ Implemented | Non-root user, local `127.0.0.1` hoặc LAN Air-Gapped (`internal: true` + Nginx) |
-| **AI Offline (Phase 5A)** | Chế độ 100% AI Offline (`OFFLINE_MODE`) với Ollama (`qwen2.5:3b`, `nomic-embed-text`) | ✅ Implemented | Chặn tuyệt đối 4 đường egress (LLM, RAG, HTTP tool, Media) & Google Fonts |
+| **AI Offline (Phase 5A)** | Chế độ 100% AI Offline (`offline_mode`) với Ollama (`qwen2.5:3b`, `nomic-embed-text`) | ✅ Implemented | Chặn tuyệt đối 4 đường egress (LLM, RAG, HTTP tool, Media) & Google Fonts |
 | **ETL & Auto-Report (Phase 5B)** | Multi-Source ETL (JSON/XLSX/CSV) → SQLite Warehouse → SQL KPI → Scheduler | ✅ Implemented | Idempotent upsert, bảng `etl_rejects`, Window Functions, xuất `.md`/`.docx`/`.png` |
 | **OpenClaw & LAN (Phase 5C)** | OpenClaw CLI (`backend/analytics_cli.py`, `sales-auto-report` Skill) & Nginx LAN | ✅ Implemented | SQLite `?mode=ro`, Fact-Verification Guardrail 2 lớp, IP allowlist RFC 1918 |
 | **Định hướng tiếp theo** | OCR cục bộ tự động cho PDF scan không có text layer | 🗓️ Planned | Hiện đã tự phát hiện PDF scan và gợi ý đọc qua Vision |
